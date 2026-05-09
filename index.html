@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG LAB | معمل يوسف محمد للأساطير</title>
+    <!-- الروابط الخارجية للمكتبات والخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel-bg: #141417;
+            --accent: #00ffcc;
+            --border: #2d2d35;
+            --text: #e0e0e6;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* --- واجهة المعرض السينمائي --- */
+        #grand-gallery {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
+            z-index: 99999; display: flex; align-items: center; justify-content: center;
+            transition: 0.8s;
+        }
+        .gallery-content { text-align: center; }
+        .glow-text { font-family: 'Orbitron'; font-size: 3rem; text-shadow: 0 0 20px var(--accent); color: #fff; }
+        .podium { display: flex; align-items: flex-end; gap: 20px; margin: 40px 0; justify-content: center; }
+        .rank { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px; border: 1px solid var(--border); }
+        .rank.first { border-color: #ffd700; transform: scale(1.2); box-shadow: 0 0 30px rgba(255,215,0,0.2); }
+        .enter-btn { background: var(--accent); border: none; padding: 15px 40px; border-radius: 50px; font-family: 'Orbitron'; cursor: pointer; font-weight: bold; }
+
+        /* --- تخطيط المعمل الرئيسي --- */
+        .main-container { display: grid; grid-template-columns: 350px 1fr 300px; height: 100vh; padding-bottom: 30px; }
+        .editor-section, .preview-section, .market-section {
+            border: 1px solid var(--border); background: var(--panel-bg);
+            display: flex; flex-direction: column;
+        }
+
+        #code-editor {
+            flex: 1; background: #000; color: #00ffcc; font-family: 'Courier New', monospace;
+            padding: 15px; border: none; outline: none; resize: none; font-size: 14px;
+        }
+
+        #svg-output { flex: 1; display: flex; align-items: center; justify-content: center; background: #1a1a1a; position: relative; }
+        
+        /* --- شريط الحالة --- */
+        .status-bar {
+            position: fixed; bottom: 0; width: 100%; height: 30px;
+            background: #000; border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-around;
+            font-size: 12px; color: #888;
+        }
+
+        .highlight { color: var(--accent); font-weight: bold; }
+
+        /* --- مكونات إضافية --- */
+        .chat-panel { padding: 10px; overflow-y: auto; flex: 1; border-bottom: 1px solid var(--border); }
+        .msg { background: #252525; padding: 5px 10px; border-radius: 5px; margin-bottom: 5px; font-size: 13px; }
+        
+        .market-grid { padding: 10px; display: grid; gap: 10px; overflow-y: auto; }
+        .market-card { background: #0a0a0c; border: 1px solid var(--border); padding: 10px; border-radius: 8px; cursor: pointer; }
+
+        /* الأنيميشن ووضع الفوضى */
+        .chaos-btn { background: #ff4444; color: #fff; border: none; padding: 5px; cursor: pointer; border-radius: 4px; font-size: 10px; margin: 5px; }
+    </style>
+</head>
+<body>
+
+    <!-- المعرض السينمائي -->
+    <div id="grand-gallery">
+        <div class="gallery-content">
+            <h1 class="glow-text">SVG HEROES</h1>
+            <p>مرحباً بك في معمل المبدع يوسف محمد</p>
+            <div class="podium">
+                <div class="rank second">🥈<br>مبرمج 2</div>
+                <div class="rank first">👑<br>يوسف محمد</div>
+                <div class="rank third">🥉<br>مبرمج 3</div>
+            </div>
+            <button class="enter-btn" onclick="enterLab()">دخول المعمل 🚀</button>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي للمعمل -->
+    <div class="main-container">
+        <!-- قسم المحرر -->
+        <section class="editor-section">
+            <div style="padding: 10px; background: #1a1a1a;">💻 محرر الأكواد الذكي</div>
+            <textarea id="code-editor" oninput="updateSVG(); codeDoctor(); updateXP();" spellcheck="false"><svg width="200" height="200" viewBox="0 0 200 200">
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#00ffcc" stroke-width="5" />
+  <text x="50%" y="55%" text-anchor="middle" fill="#00ffcc" font-family="Orbitron" font-size="20">YOUSSEF</text>
+</svg></textarea>
+            <div id="ai-hints" style="padding: 10px; font-size: 12px; color: #ff9900; background: #000;">💡 نصيحة: جرب تلوين النص!</div>
+            <div class="music-player" style="padding: 10px; border-top: 1px solid #333;">
+                <button onclick="playMusic()">🎵 تشغيل موسيقى التركيز</button>
+                <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+            </div>
+        </section>
+
+        <!-- قسم العرض والجاذبية -->
+        <section class="preview-section">
+            <div id="svg-output"></div>
+            <div style="text-align: center; padding: 10px;">
+                <button class="chaos-btn" onclick="startPhysics()">⚠️ تفعيل وضع الفوضى</button>
+                <button onclick="shareProject()">🔗 مشاركة التصميم</button>
+            </div>
+        </section>
+
+        <!-- قسم السوق والدردشة -->
+        <section class="market-section">
+            <div class="chat-panel" id="chat">
+                <div class="msg"><b>المدرب:</b> بالتوفيق يا أبطال كفر الدوار! ⭐</div>
+            </div>
+            <div class="market-grid">
+                <div class="market-card">📦 لوجو نيون (يوسف)</div>
+                <div class="market-card">📦 درع المحارب (مجهول)</div>
+            </div>
+            <div style="padding: 10px;">
+                <input type="text" id="chat-msg" placeholder="شجع زمايلك..." style="width: 70%; background: #000; color: #fff; border: 1px solid #333;">
+                <button onclick="sendMsg()">إرسال</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- شريط الحالة السفلي -->
+    <footer class="status-bar">
+        <div>📍 <span class="highlight">كفر الدوار</span></div>
+        <div id="xp-display">⚡ XP: 0</div>
+        <div id="visit-count">👥 الزيارات: 1,248</div>
+        <div id="clock">00:00:00</div>
+        <div>By: <span class="highlight">Youssef Mohamed</span></div>
+    </footer>
+
+    <script>
+        // تحديث الساعة
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString();
+        }, 1000);
+
+        // تحديث الـ SVG
+        function updateSVG() {
+            const code = document.getElementById('code-editor').value;
+            document.getElementById('svg-output').innerHTML = code;
+        }
+        updateSVG();
+
+        // دخول المعمل
+        function enterLab() {
+            document.getElementById('grand-gallery').style.opacity = '0';
+            setTimeout(() => document.getElementById('grand-gallery').style.display = 'none', 800);
+        }
+
+        // طبيب الكود (AI Doctor)
+        function codeDoctor() {
+            const code = document.getElementById('code-editor').value;
+            const hints = document.getElementById('ai-hints');
+            if (code.includes('<circle') && !code.includes('/>') && !code.includes('</circle>')) {
+                hints.innerHTML = "🚨 الدائرة محتاجة تتقفل بـ /> عشان تظهر يا بطل!";
+            } else {
+                hints.innerHTML = "💡 نصيحة: كودك سليم، جرب تضيف animate!";
+            }
+        }
+
+        // نظام النقاط (XP)
+        let xp = 0;
+        function updateXP() {
+            xp += 1;
+            document.getElementById('xp-display').innerText = `⚡ XP: ${xp}`;
+        }
+
+        // الموسيقى
+        function playMusic() {
+            const m = document.getElementById('bg-music');
+            m.paused ? m.play() : m.pause();
+        }
+
+        // إرسال رسالة
+        function sendMsg() {
+            const input = document.getElementById('chat-msg');
+            if(input.value) {
+                const msg = document.createElement('div');
+                msg.className = 'msg';
+                msg.innerHTML = `<b>أنت:</b> ${input.value}`;
+                document.getElementById('chat').appendChild(msg);
+                input.value = '';
+            }
+        }
+
+        // تفعيل الجاذبية (Matter.js)
+        function startPhysics() {
+            alert("⚠️ وضع الفوضى قيد التحضير.. اللوجو هيقع دلوقتي!");
+            // ملاحظة: تفعيل المحرك الفيزيائي الكامل يتطلب ربط عناصر الـ DOM بأجسام Matter.js
+        }
+
+        // مشاركة الرابط
+        function shareProject() {
+            const code = document.getElementById('code-editor').value;
+            const link = window.location.href + "?code=" + btoa(code);
+            navigator.clipboard.writeText(link);
+            alert("🚀 تم نسخ رابط مشروعك بنجاح!");
+        }
+    </script>
+</body>
+</html>
